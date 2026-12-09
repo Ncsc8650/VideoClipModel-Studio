@@ -7,7 +7,7 @@ description: Architecture guide, runbook, ecosystem integration map, and portabl
 
 ## 1. Project Identity & Ecosystem Ports
 - **Workspace:** `D:\aigemini\videoclipmodel`
-- **GitHub Repository:** `https://github.com/Ncsc8650/VideoClipModel-Studio` (`main`, Public)
+- **GitHub Repository:** `https://github.com/Ncsc8650/VideoClipModelStudio` (`main`, Public)
 - **Default URL / Port:** `http://127.0.0.1:8795`
 - **Ecosystem Neighbors:**
   - `01 VoiceStudio TTS` (`D:\aigemini\texttalkNAVYH`, `:8765`) — `/api/health`, `/api/v1/voices`, `/api/v1/tts/mp3` (with `X-TTS-Cert-Id` provenance headers), `/api/v1/tts/json`

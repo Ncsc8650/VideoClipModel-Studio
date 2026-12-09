@@ -1,0 +1,51 @@
+services:
+  videoclipmodel:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: videoclipmodel-studio-05
+    restart: unless-stopped
+    ports:
+      - "${APP_PORT:-8795}:8795"
+    env_file:
+      - .env
+    environment:
+      APP_HOST: 0.0.0.0
+      APP_PORT: 8795
+      # Override with PostgreSQL when using --profile postgres
+      DATABASE_URL: ${DATABASE_URL:-sqlite:///./data/videoclipmodel.db}
+      # Ecosystem internal container URLs (join shared ai_ecosystem network)
+      VOICESTUDIO_URL: ${VOICESTUDIO_URL:-http://voicestudio:8765}
+      PICMODEL_URL: ${PICMODEL_URL:-http://picmodel:8785}
+      MUSICFORGE_URL: ${MUSICFORGE_URL:-http://musicforge:8790}
+      FLOWFORGE_URL: ${FLOWFORGE_URL:-http://flowforge:8000}
+    volumes:
+      - ./data:/app/data
+      - ./media:/app/media
+      - ./outputs:/app/outputs
+    networks:
+      - ai_ecosystem
+
+  # Optional PostgreSQL for high-concurrency Ubuntu VPS deployments:
+  # Run with: docker compose --profile postgres up -d
+  postgres:
+    image: postgres:16-alpine
+    container_name: videoclipmodel-postgres
+    profiles: ["postgres"]
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-videoclip}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-changeme_strong_password}
+      POSTGRES_DB: ${POSTGRES_DB:-videoclipmodel}
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    networks:
+      - ai_ecosystem
+
+volumes:
+  pg_data:
+
+networks:
+  ai_ecosystem:
+    name: ai_ecosystem
+    driver: bridge

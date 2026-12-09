@@ -1,0 +1,128 @@
+{
+  "name": "VideoClipModel Studio (05) - AI Content Pipeline",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "trigger-manual",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8795/api/v1/n8n/full-pipeline",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-API-Key",
+              "value": "={{$env.VIDEOCLIP_API_KEY || ''}}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"title\": \"AI Short Clip\",\n  \"script\": \"สวัสดีครับ ยินดีต้อนรับสู่โลกของ AI Content\\n\\nวันนี้เราจะสร้างคลิปอัตโนมัติครบวงจรในคลิกเดียว\",\n  \"aspect_ratio\": \"9:16\",\n  \"subtitle_style\": \"tiktok_bold_box\",\n  \"use_voicestudio\": true,\n  \"use_picmodel\": true,\n  \"use_musicforge\": false,\n  \"async_mode\": true\n}"
+      },
+      "id": "vcm-pipeline",
+      "name": "05 VideoClipModel Full Pipeline",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        300
+      ],
+      "notes": "Set X-API-Key to either VIDEOCLIP_API_KEY (.env) or your Personal API Key (vcm_...) from Profile."
+    },
+    {
+      "parameters": {
+        "amount": 5,
+        "unit": "seconds"
+      },
+      "id": "wait-render",
+      "name": "Wait 5s",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        720,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=http://127.0.0.1:8795/api/v1/n8n/jobs/{{$json.job_id}}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-API-Key",
+              "value": "={{$env.VIDEOCLIP_API_KEY || ''}}"
+            }
+          ]
+        }
+      },
+      "id": "poll-job",
+      "name": "Check Render Job Status",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        940,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "05 VideoClipModel Full Pipeline",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "05 VideoClipModel Full Pipeline": {
+      "main": [
+        [
+          {
+            "node": "Wait 5s",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait 5s": {
+      "main": [
+        [
+          {
+            "node": "Check Render Job Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "service_version": "1.0.0",
+    "auth_enabled": true
+  }
+}

@@ -1,0 +1,220 @@
+{
+  "schema_version": "1.1",
+  "generated_at_utc": "2026-12-09T14:30:57.203146+00:00",
+  "service": {
+    "id": "videoclipmodel-studio-05",
+    "order": "05",
+    "name": "VideoClipModel Studio",
+    "version": "1.0.0",
+    "base_url": "http://127.0.0.1:8795",
+    "port": 8795,
+    "swagger_docs_url": "http://127.0.0.1:8795/docs",
+    "openapi_url": "http://127.0.0.1:8795/openapi.json"
+  },
+  "auth": {
+    "auth_enabled": true,
+    "multi_user_rbac": true,
+    "roles": [
+      "admin",
+      "user"
+    ],
+    "methods": [
+      {
+        "type": "service_api_key",
+        "header": "X-API-Key",
+        "alt_header": "Authorization: Bearer <VIDEOCLIP_API_KEY>",
+        "scope": "Full service access for 04 FlowForge & n8n"
+      },
+      {
+        "type": "personal_api_key",
+        "header": "X-API-Key",
+        "prefix": "vcm_",
+        "scope": "Scoped to individual user projects & videos"
+      },
+      {
+        "type": "jwt_session",
+        "header": "Authorization: Bearer <jwt>",
+        "cookie": "vcm_session",
+        "login_endpoint": "/api/v1/auth/login"
+      }
+    ],
+    "endpoints": {
+      "status": "GET /api/v1/auth/status",
+      "setup_first_admin": "POST /api/v1/auth/setup",
+      "register": "POST /api/v1/auth/register",
+      "login": "POST /api/v1/auth/login",
+      "logout": "POST /api/v1/auth/logout",
+      "me": "GET /api/v1/auth/me",
+      "regenerate_api_key": "POST /api/v1/auth/api-key/regenerate",
+      "admin_users": "GET|POST /api/v1/auth/users"
+    }
+  },
+  "ecosystem_connectors": {
+    "01_voicestudio": {
+      "url": "http://127.0.0.1:8765"
+    },
+    "02_picmodel": {
+      "url": "http://127.0.0.1:8785"
+    },
+    "03_musicforge": {
+      "url": "http://127.0.0.1:8790"
+    },
+    "04_flowforge": {
+      "url": "http://127.0.0.1:8000"
+    }
+  },
+  "capabilities": {
+    "aspect_presets": {
+      "16:9": {
+        "720p": [
+          1280,
+          720
+        ],
+        "1080p": [
+          1920,
+          1080
+        ],
+        "4k": [
+          3840,
+          2160
+        ]
+      },
+      "9:16": {
+        "720p": [
+          720,
+          1280
+        ],
+        "1080p": [
+          1080,
+          1920
+        ],
+        "4k": [
+          2160,
+          3840
+        ]
+      },
+      "1:1": {
+        "720p": [
+          720,
+          720
+        ],
+        "1080p": [
+          1080,
+          1080
+        ],
+        "4k": [
+          2160,
+          2160
+        ]
+      },
+      "4:5": {
+        "720p": [
+          720,
+          900
+        ],
+        "1080p": [
+          1080,
+          1350
+        ],
+        "4k": [
+          2160,
+          2700
+        ]
+      }
+    },
+    "image_fit_modes": [
+      "contain_blur",
+      "contain_black",
+      "cover"
+    ],
+    "subtitle_styles": [
+      "youtube_clean",
+      "tiktok_bold_box",
+      "minimal",
+      "none"
+    ],
+    "motion_effects": [
+      "zoom_in",
+      "zoom_out",
+      "pan_left",
+      "pan_right",
+      "static"
+    ],
+    "transitions": [
+      "crossfade",
+      "fade",
+      "slide_left",
+      "wipe_left",
+      "cut"
+    ],
+    "audio_features": [
+      "3_track_mix",
+      "sidechaincompress_auto_ducking",
+      "loudnorm_-14_lufs",
+      "fade_in_out"
+    ],
+    "provenance_export": [
+      "json",
+      "txt"
+    ],
+    "ai_video_adapters": [
+      {
+        "name": "gemini_veo",
+        "display_name": "Google Gemini Veo",
+        "provider_type": "cloud",
+        "zero_fake_outputs": true
+      },
+      {
+        "name": "fal_ai",
+        "display_name": "Fal.ai (Kling / Wan / LTX)",
+        "provider_type": "cloud",
+        "zero_fake_outputs": true
+      },
+      {
+        "name": "runway",
+        "display_name": "Runway (Gen-3 / Gen-4)",
+        "provider_type": "cloud",
+        "zero_fake_outputs": true
+      },
+      {
+        "name": "local_gpu",
+        "display_name": "Local / Remote GPU Worker (Wan2.1 / LTX-Video)",
+        "provider_type": "local_gpu",
+        "zero_fake_outputs": true
+      }
+    ]
+  },
+  "integrations": {
+    "flowforge": {
+      "manifest_file": "integrations/flowforge/videoclipmodel_manifest.json",
+      "plugin_file": "integrations/flowforge/videoclipmodel_plugin.py",
+      "endpoints": {
+        "health": "GET /health",
+        "manifest": "GET /manifest",
+        "execute": "POST /execute",
+        "job_status": "GET /jobs/{job_id}",
+        "job_result": "GET /jobs/{job_id}/result",
+        "job_cancel": "POST /jobs/{job_id}/cancel",
+        "artifact_download": "GET /artifacts/{artifact_id}"
+      }
+    },
+    "n8n": {
+      "workflow_template_file": "integrations/n8n/videoclipmodel_n8n_workflow.json",
+      "endpoints": {
+        "render": "POST /api/v1/n8n/render",
+        "full_pipeline": "POST /api/v1/n8n/full-pipeline",
+        "job_status": "GET /api/v1/n8n/jobs/{job_id}",
+        "workflow_template": "GET /api/v1/n8n/workflow-template"
+      }
+    },
+    "studio_api": {
+      "projects": "GET|POST /api/v1/projects",
+      "batch_upload_scenes": "POST /api/v1/projects/{project_id}/scenes/batch-upload",
+      "render_project": "POST /api/v1/projects/{project_id}/render",
+      "videos": "GET /api/v1/videos",
+      "full_pipeline": "POST /api/v1/ecosystem/full-pipeline",
+      "sse_events": "GET /api/v1/events"
+    },
+    "openapi_spec_file": "integrations/openapi.json"
+  }
+}

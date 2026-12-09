@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VideoClipModel Studio (05) — Hybrid AI Video &amp; FFmpeg Studio</title>
+  <link rel="stylesheet" href="/static/css/style.css?v=1.2.1" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">05</div>
+      <div>
+        <div class="brand-title">VideoClipModel Studio</div>
+        <div class="brand-sub" data-i18n="subtitle_brand">Hybrid AI Video &amp; FFmpeg Assembly Studio</div>
+      </div>
+    </div>
+
+    <nav class="tabs" id="mainTabs">
+      <button class="tab-btn active" data-tab="studio" data-i18n="tab_studio">Timeline Studio</button>
+      <button class="tab-btn" data-tab="pipeline" data-i18n="tab_pipeline">Full Pipeline (01→05)</button>
+      <button class="tab-btn" data-tab="library" data-i18n="tab_library">Video Library</button>
+      <button class="tab-btn" data-tab="ecosystem" data-i18n="tab_ecosystem">Ecosystem &amp; Settings</button>
+      <button class="tab-btn hidden" id="tabBtnUsers" data-tab="users" data-i18n="tab_users">Users &amp; Roles</button>
+    </nav>
+
+    <div class="topbar-actions">
+      <span id="ffmpegBadge" class="pill pill-muted">FFmpeg: ...</span>
+      <div id="userMenu" class="row-inline hidden">
+        <button id="btnProfileModal" class="btn btn-ghost btn-sm">👤 <span id="userBadgeName">user</span> <span id="userBadgeRole" class="pill pill-ok" style="padding:1px 6px">USER</span></button>
+        <button id="btnLogout" class="btn btn-danger btn-sm" data-i18n="logout">Logout</button>
+      </div>
+      <a href="/docs" target="_blank" class="btn btn-ghost btn-sm">Swagger /docs</a>
+      <button id="langToggle" class="btn btn-ghost btn-sm">EN</button>
+      <button id="themeToggle" class="btn btn-ghost btn-sm">☀️</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ==================== TAB 1: TIMELINE STUDIO ==================== -->
+    <section id="tab-studio" class="tab-panel active">
+      <div class="studio-grid">
+        <!-- Left Sidebar: Project & Audio/Subtitle Settings -->
+        <aside class="panel sidebar-panel">
+          <div class="panel-header">
+            <h2 data-i18n="project_settings">Project Settings</h2>
+            <button id="btnNewProject" class="btn btn-sm btn-primary" data-i18n="new_project">+ New</button>
+          </div>
+
+          <div class="form-group">
+            <label data-i18n="select_project">Active Project</label>
+            <div class="row-inline">
+              <select id="projectSelect" class="input"></select>
+              <button id="btnDeleteProject" class="btn btn-danger btn-sm" title="Delete Project">🗑</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label data-i18n="project_title">Project Title</label>
+            <input id="projTitle" type="text" class="input" placeholder="My AI Video Clip" />
+          </div>
+
+          <div class="grid-3">
+            <div class="form-group">
+              <label data-i18n="aspect_ratio">Aspect</label>
+              <select id="projAspect" class="input">
+                <option value="16:9">16:9 YouTube</option>
+                <option value="9:16">9:16 TikTok/Reels</option>
+                <option value="1:1">1:1 Square</option>
+                <option value="4:5">4:5 Portrait</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label data-i18n="resolution">Resolution</label>
+              <select id="projRes" class="input">
+                <option value="720p">720p</option>
+                <option value="1080p" selected>1080p</option>
+                <option value="4k">4K</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>FPS</label>
+              <select id="projFps" class="input">
+                <option value="24">24</option>
+                <option value="30" selected>30</option>
+                <option value="60">60</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label data-i18n="image_fit_mode">การวางภาพ (Image Fit / ภาพแนวตั้ง)</label>
+            <select id="projFitMode" class="input">
+              <option value="contain_blur" selected>เห็นทั้งภาพ + พื้นหลังเบลอ (Fit Full + Blur)</option>
+              <option value="contain_black">เห็นทั้งภาพ + ขอบดำ (Fit Full + Black)</option>
+              <option value="cover">ครอปเต็มเฟรม (Fill &amp; Crop)</option>
+            </select>
+          </div>
+
+          <!-- Safe-Zone Visual Preview -->
+          <div class="safezone-card">
+            <div class="safezone-header">
+              <span data-i18n="safezone_title">Safe-Zone Preview</span>
+              <span id="safezoneLabel" class="muted">16:9 (1920×1080)</span>
+            </div>
+            <div class="safezone-stage">
+              <div id="safezoneBox" class="safezone-box ratio-16-9">
+                <div class="safezone-inner">
+                  <span class="safezone-tag">SAFE ZONE</span>
+                  <div id="safezoneSubPreview" class="safezone-sub">ตัวอย่างซับไตเติลภาษาไทย</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Thai Subtitles -->
+          <div class="divider"></div>
+          <h3 data-i18n="subtitles_title">Thai Auto Subtitles</h3>
+          <div class="grid-2">
+            <div class="form-group">
+              <label data-i18n="sub_style">Style</label>
+              <select id="projSubStyle" class="input">
+                <option value="youtube_clean">YouTube Clean</option>
+                <option value="tiktok_bold_box">TikTok Bold Box</option>
+                <option value="minimal">Minimal</option>
+                <option value="none">None</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label data-i18n="sub_position">Position</label>
+              <select id="projSubPos" class="input">
+                <option value="bottom">Bottom</option>
+                <option value="middle">Middle</option>
+                <option value="top">Top</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="form-group">
+              <label data-i18n="sub_size">Font Size</label>
+              <input id="projSubSize" type="number" class="input" value="46" min="20" max="120" />
+            </div>
+            <div class="form-group checkbox-wrap">
+              <label><input id="projSubBurn" type="checkbox" checked /> <span data-i18n="burn_in">Burn-in ASS</span></label>
+            </div>
+          </div>
+
+          <!-- Pro Audio Mixing & BGM -->
+          <div class="divider"></div>
+          <h3 data-i18n="audio_mixing_title">Pro Audio Mix &amp; BGM</h3>
+          <div class="form-group">
+            <label data-i18n="bgm_file">Background Music (03 MusicForge / Upload)</label>
+            <input id="projBgmPath" type="text" class="input input-sm" placeholder="No BGM attached" readonly />
+            <div class="row-inline mt-1">
+              <label class="btn btn-ghost btn-sm file-btn">
+                📁 Upload BGM <input type="file" id="uploadBgmInput" accept="audio/*" hidden />
+              </label>
+              <button id="btnPickMusicForge" class="btn btn-ghost btn-sm">🎵 03 MusicForge</button>
+              <button id="btnClearBgm" class="btn btn-ghost btn-sm">✕</button>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="form-group checkbox-wrap">
+              <label><input id="projDucking" type="checkbox" checked /> <span data-i18n="auto_ducking">Auto-Ducking</span></label>
+            </div>
+            <div class="form-group checkbox-wrap">
+              <label><input id="projLoudnorm" type="checkbox" checked /> <span>-14 LUFS Norm</span></label>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="form-group">
+              <label>BGM Volume (dB)</label>
+              <input id="projBgmDb" type="number" class="input" value="-14" step="1" min="-40" max="0" />
+            </div>
+            <div class="form-group">
+              <label>Fade Out (s)</label>
+              <input id="projFadeOut" type="number" class="input" value="1.5" step="0.5" min="0" max="10" />
+            </div>
+          </div>
+
+          <!-- Watermark & Intro/Outro -->
+          <div class="divider"></div>
+          <h3 data-i18n="branding_title">Watermark &amp; Intro / Outro</h3>
+          <div class="row-inline mb-2">
+            <label class="btn btn-ghost btn-sm file-btn">
+              🏷 Watermark <input type="file" id="uploadWatermarkInput" accept="image/*" hidden />
+            </label>
+            <select id="projWmPos" class="input input-sm">
+              <option value="top_right">Top Right</option>
+              <option value="top_left">Top Left</option>
+              <option value="bottom_right">Bottom Right</option>
+              <option value="bottom_left">Bottom Left</option>
+            </select>
+          </div>
+          <div class="row-inline">
+            <label class="btn btn-ghost btn-sm file-btn">
+              🎬 Intro MP4 <input type="file" id="uploadIntroInput" accept="video/*" hidden />
+            </label>
+            <label class="btn btn-ghost btn-sm file-btn">
+              🎬 Outro MP4 <input type="file" id="uploadOutroInput" accept="video/*" hidden />
+            </label>
+          </div>
+          <div id="brandingStatus" class="muted small mt-1"></div>
+
+          <div class="divider"></div>
+          <div class="row-inline">
+            <button id="btnSaveProject" class="btn btn-secondary flex-1" data-i18n="save_project">💾 Save Project</button>
+            <button id="btnRenderProject" class="btn btn-primary flex-1" data-i18n="render_video">▶ Render MP4</button>
+          </div>
+        </aside>
+
+        <!-- Right Main Area: Storyboard Timeline -->
+        <div class="panel timeline-panel">
+          <div class="panel-header">
+            <div>
+              <h2 data-i18n="storyboard_timeline">Storyboard Timeline</h2>
+              <p class="muted small" data-i18n="timeline_hint">Auto-syncs each scene length to voiceover audio duration, with Ken Burns motion &amp; xfade transitions.</p>
+            </div>
+            <div class="row-inline">
+              <label class="btn btn-primary btn-sm file-btn" title="เลือกหลายรูป/วิดีโอพร้อมกันเพื่อสร้างฉากทั้งหมดในทีเดียว">
+                📷+ <span data-i18n="batch_add_images">เพิ่มหลายรูปทีเดียว</span>
+                <input type="file" id="batchUploadInput" accept="image/*,video/*" multiple hidden />
+              </label>
+              <button id="btnImportPicModelSB" class="btn btn-ghost btn-sm">🖼 Import 02 Storyboard</button>
+              <button id="btnAddScene" class="btn btn-secondary btn-sm" data-i18n="add_scene">+ Add Scene</button>
+            </div>
+          </div>
+
+          <div id="batchDropzone" class="batch-dropzone">
+            <span>📁 ลากรูปภาพ / วิดีโอหลายไฟล์มาวางที่นี่ หรือ <strong>คลิกเพื่อเลือกหลายภาพพร้อมกัน</strong> (ระบบจะเรียงฉากให้อัตโนมัติ)</span>
+          </div>
+
+          <div id="scenesContainer" class="scenes-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: FULL PIPELINE BUILDER ==================== -->
+    <section id="tab-pipeline" class="tab-panel">
+      <div class="panel max-w-900">
+        <div class="panel-header">
+          <div>
+            <h2 data-i18n="pipeline_title">One-Click Full Pipeline (Script → Video)</h2>
+            <p class="muted small" data-i18n="pipeline_desc">Paste a Thai or English script (separate scenes by blank lines). Automatically calls 01 VoiceStudio + 02 PicModel + 03 MusicForge and assembles the final MP4.</p>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label data-i18n="video_title">Video Title</label>
+            <input id="pipeTitle" type="text" class="input" value="AI Content Episode 1" />
+          </div>
+          <div class="form-group">
+            <label data-i18n="aspect_ratio">Aspect Ratio</label>
+            <select id="pipeAspect" class="input">
+              <option value="9:16" selected>9:16 TikTok / Reels / Shorts</option>
+              <option value="16:9">16:9 YouTube 1080p</option>
+              <option value="1:1">1:1 Square</option>
+              <option value="4:5">4:5 Portrait</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label data-i18n="script_input">Script (1 paragraph = 1 scene)</label>
+          <textarea id="pipeScript" class="input textarea" rows="8" placeholder="ฉากที่ 1: สวัสดีครับ ยินดีต้อนรับสู่ยุค AI Content อัตโนมัติ&#10;&#10;ฉากที่ 2: แค่พิมพ์สคริปต์ ระบบจะสร้างเสียงพากย์ ภาพประกอบ และตัดต่อวิดีโอพร้อมซับไทยให้ครบในคลิกเดียว"></textarea>
+        </div>
+
+        <div class="grid-3">
+          <div class="form-group">
+            <label>01 VoiceStudio Voice ID</label>
+            <input id="pipeVoice" type="text" class="input" value="1" />
+          </div>
+          <div class="form-group">
+            <label>02 PicModel Style</label>
+            <input id="pipeImageStyle" type="text" class="input" value="cinematic" />
+          </div>
+          <div class="form-group">
+            <label data-i18n="sub_style">Subtitle Style</label>
+            <select id="pipeSubStyle" class="input">
+              <option value="tiktok_bold_box">TikTok Bold Box</option>
+              <option value="youtube_clean">YouTube Clean</option>
+              <option value="minimal">Minimal</option>
+              <option value="none">None</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="pipeline-toggles">
+          <label class="toggle-chip"><input id="pipeUseVoice" type="checkbox" checked /> 🎙 01 VoiceStudio TTS</label>
+          <label class="toggle-chip"><input id="pipeUsePic" type="checkbox" checked /> 🎨 02 PicModel Images</label>
+          <label class="toggle-chip"><input id="pipeUseMusic" type="checkbox" /> 🎵 03 MusicForge BGM</label>
+          <label class="toggle-chip"><input id="pipeDucking" type="checkbox" checked /> 🎚 BGM Auto-Ducking</label>
+        </div>
+
+        <div class="mt-3">
+          <button id="btnRunFullPipeline" class="btn btn-primary btn-lg" data-i18n="run_pipeline">🚀 Launch Full Pipeline (01 → 02 → 03 → 05)</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: VIDEO LIBRARY ==================== -->
+    <section id="tab-library" class="tab-panel">
+      <div class="panel">
+        <div class="panel-header">
+          <h2 data-i18n="library_title">Rendered Video Library</h2>
+          <div class="row-inline">
+            <select id="libCategoryFilter" class="input input-sm">
+              <option value="all">All Categories</option>
+              <option value="general">General</option>
+              <option value="pipeline">Full Pipeline</option>
+              <option value="flowforge">NavyFlowForge</option>
+              <option value="n8n">n8n</option>
+            </select>
+            <button id="btnRefreshLibrary" class="btn btn-ghost btn-sm">↻ Refresh</button>
+          </div>
+        </div>
+        <div id="videoLibraryGrid" class="video-grid"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: ECOSYSTEM & SETTINGS ==================== -->
+    <section id="tab-ecosystem" class="tab-panel">
+      <div class="eco-grid">
+        <div class="panel">
+          <div class="panel-header">
+            <h2 data-i18n="live_health">Ecosystem Live Health Monitor (01–04)</h2>
+            <button id="btnRefreshHealth" class="btn btn-ghost btn-sm">↻ Ping All</button>
+          </div>
+          <div id="healthCards" class="health-grid"></div>
+
+          <div class="divider"></div>
+          <h3 data-i18n="ai_adapters_title">Mode 2: Pluggable AI Video Adapters (Zero Fake Outputs)</h3>
+          <div id="adaptersList" class="adapters-list"></div>
+
+          <div class="divider"></div>
+          <h3>NavyFlowForge (04) &amp; n8n Automation</h3>
+          <div class="row-inline mt-2">
+            <a href="/manifest" target="_blank" class="btn btn-ghost btn-sm">📄 View NavyFlowForge /manifest</a>
+            <a href="/api/v1/n8n/workflow-template" class="btn btn-ghost btn-sm">⬇ Download n8n Workflow JSON</a>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h2 data-i18n="settings_title">Service URLs &amp; API Keys</h2>
+            <button id="btnSaveSettings" class="btn btn-primary btn-sm" data-i18n="save_settings">💾 Save Settings</button>
+          </div>
+
+          <div class="settings-section">
+            <h4>01–04 Ecosystem Connectors</h4>
+            <div class="grid-2">
+              <div class="form-group"><label>01 VoiceStudio URL</label><input id="cfgVoiceUrl" class="input" /></div>
+              <div class="form-group"><label>01 VoiceStudio API Key</label><input id="cfgVoiceKey" type="password" class="input" placeholder="optional" /></div>
+              <div class="form-group"><label>02 PicModel URL</label><input id="cfgPicUrl" class="input" /></div>
+              <div class="form-group"><label>02 PicModel API Key</label><input id="cfgPicKey" type="password" class="input" placeholder="optional" /></div>
+              <div class="form-group"><label>03 MusicForge URL</label><input id="cfgMusicUrl" class="input" /></div>
+              <div class="form-group"><label>03 MusicForge API Key / Token</label><input id="cfgMusicKey" type="password" class="input" placeholder="optional" /></div>
+              <div class="form-group"><label>04 NavyFlowForge URL</label><input id="cfgFlowUrl" class="input" /></div>
+              <div class="form-group"><label>04 NavyFlowForge API Key</label><input id="cfgFlowKey" type="password" class="input" placeholder="optional" /></div>
+            </div>
+
+            <div class="divider"></div>
+            <h4>Mode 2: AI Video Adapter Credentials</h4>
+            <div class="grid-2">
+              <div class="form-group"><label>Gemini API Key (Veo)</label><input id="cfgGeminiKey" type="password" class="input" placeholder="AIza..." /></div>
+              <div class="form-group"><label>Gemini Veo Model</label><input id="cfgGeminiModel" class="input" /></div>
+              <div class="form-group"><label>Fal.ai API Key</label><input id="cfgFalKey" type="password" class="input" placeholder="fal_..." /></div>
+              <div class="form-group"><label>Fal.ai Video Model</label><input id="cfgFalModel" class="input" /></div>
+              <div class="form-group"><label>Runway API Key</label><input id="cfgRunwayKey" type="password" class="input" /></div>
+              <div class="form-group"><label>Runway Model</label><input id="cfgRunwayModel" class="input" /></div>
+              <div class="form-group"><label>Local/Remote GPU Worker URL</label><input id="cfgGpuUrl" class="input" placeholder="http://gpu-server:8900" /></div>
+              <div class="form-group"><label>GPU Worker API Key</label><input id="cfgGpuKey" type="password" class="input" /></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- ==================== TAB 5: ADMIN USERS & ROLES ==================== -->
+    <section id="tab-users" class="tab-panel">
+      <div class="eco-grid">
+        <div class="panel">
+          <div class="panel-header">
+            <h2 data-i18n="users_create_title">Create User Account</h2>
+          </div>
+          <div class="form-group">
+            <label>Username</label>
+            <input id="adminNewUsername" class="input" placeholder="editor01" />
+          </div>
+          <div class="form-group">
+            <label>Display Name</label>
+            <input id="adminNewDisplay" class="input" placeholder="Editor Team" />
+          </div>
+          <div class="form-group">
+            <label>Email (optional)</label>
+            <input id="adminNewEmail" class="input" placeholder="user@example.com" />
+          </div>
+          <div class="grid-2">
+            <div class="form-group">
+              <label>Password (min 6 chars)</label>
+              <input id="adminNewPass" type="password" class="input" />
+            </div>
+            <div class="form-group">
+              <label>Role</label>
+              <select id="adminNewRole" class="input">
+                <option value="user">User (Own Projects)</option>
+                <option value="admin">Admin (Full Control)</option>
+              </select>
+            </div>
+          </div>
+          <button id="btnAdminCreateUser" class="btn btn-primary mt-2" style="width:100%">+ Create User</button>
+
+          <div class="divider"></div>
+          <div class="row-inline" style="justify-content:space-between">
+            <div>
+              <strong data-i18n="allow_reg_label">Allow Self-Registration</strong>
+              <div class="muted small" data-i18n="allow_reg_hint">Allow new users to sign up on the Login screen</div>
+            </div>
+            <label class="toggle-chip"><input id="adminAllowRegToggle" type="checkbox" checked /> Enabled</label>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h2 data-i18n="users_list_title">Registered Users</h2>
+            <button id="btnRefreshUsers" class="btn btn-ghost btn-sm">↻ Refresh</button>
+          </div>
+          <div id="usersListContainer" class="adapters-list"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== MULTI-USER AUTH OVERLAY ==================== -->
+  <div id="authOverlay" class="auth-overlay hidden">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <div class="brand-badge">05</div>
+        <div>
+          <div class="brand-title">VideoClipModel Studio</div>
+          <div id="authSubtitle" class="brand-sub">Sign in to access your AI Video Studio</div>
+        </div>
+      </div>
+
+      <div id="authModeTabs" class="auth-tabs">
+        <button id="authTabLogin" class="auth-tab active">Login</button>
+        <button id="authTabRegister" class="auth-tab">Register</button>
+      </div>
+
+      <form id="authForm">
+        <div class="form-group">
+          <label>Username</label>
+          <input id="authUsername" class="input" autocomplete="username" required placeholder="admin" />
+        </div>
+        <div id="authExtraFields" class="hidden">
+          <div class="form-group">
+            <label>Display Name</label>
+            <input id="authDisplayName" class="input" placeholder="Your Name" />
+          </div>
+          <div class="form-group">
+            <label>Email (optional)</label>
+            <input id="authEmail" type="email" class="input" placeholder="name@example.com" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input id="authPassword" type="password" class="input" autocomplete="current-password" required placeholder="••••••••" />
+        </div>
+        <div id="authRememberWrap" class="form-group">
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer">
+            <input id="authRemember" type="checkbox" checked /> Remember session (7 days)
+          </label>
+        </div>
+        <div id="authError" class="auth-error hidden"></div>
+        <button id="authSubmitBtn" type="submit" class="btn btn-primary btn-lg mt-2">Sign In</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== PROFILE / PASSWORD / PERSONAL API KEY MODAL ==================== -->
+  <div id="profileModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="panel-header">
+        <h3 data-i18n="profile_title">My Account &amp; Personal API Key</h3>
+        <button id="profileClose" class="btn btn-ghost btn-sm">✕</button>
+      </div>
+      <div class="form-group">
+        <label>Signed in as</label>
+        <div id="profileIdentity" class="pill pill-muted" style="display:inline-block"></div>
+      </div>
+      <div class="form-group">
+        <label>Personal API Key (for NavyFlowForge / n8n X-API-Key)</label>
+        <div class="row-inline">
+          <input id="profileApiKey" class="input mono input-sm flex-1" readonly />
+          <button id="btnCopyApiKey" class="btn btn-ghost btn-sm">Copy</button>
+          <button id="btnRegenApiKey" class="btn btn-secondary btn-sm">↻ Rotate</button>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <h4>Change Password</h4>
+      <div class="form-group"><label>Current Password</label><input id="pwdCurrent" type="password" class="input" /></div>
+      <div class="form-group"><label>New Password (min 6 chars)</label><input id="pwdNew" type="password" class="input" /></div>
+      <button id="btnChangePassword" class="btn btn-primary btn-sm">Update Password</button>
+    </div>
+  </div>
+
+  <!-- ==================== SSE LIVE PROGRESS DOCK ==================== -->
+  <footer class="sse-dock" id="sseDock">
+    <div class="dock-bar">
+      <div class="dock-left">
+        <span id="dockDot" class="status-dot dot-idle"></span>
+        <strong id="dockStage">Idle — Ready to Render</strong>
+        <span id="dockSceneInfo" class="muted small"></span>
+      </div>
+      <div class="dock-center">
+        <div class="progress-track">
+          <div id="dockProgressBar" class="progress-fill" style="width: 0%"></div>
+        </div>
+        <span id="dockPct" class="mono small">0%</span>
+        <span id="dockEta" class="muted small"></span>
+      </div>
+      <div class="dock-right">
+        <button id="btnCancelJob" class="btn btn-danger btn-xs" style="display:none">✕ Cancel</button>
+        <button id="btnToggleConsole" class="btn btn-ghost btn-xs">Live Console ▲</button>
+      </div>
+    </div>
+    <div id="dockConsole" class="dock-console hidden"></div>
+  </footer>
+
+  <!-- Modal for MusicForge / PicModel picker -->
+  <div id="pickerModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="panel-header">
+        <h3 id="pickerTitle">Select Item</h3>
+        <button id="pickerClose" class="btn btn-ghost btn-sm">✕</button>
+      </div>
+      <div id="pickerBody" class="picker-body"></div>
+    </div>
+  </div>
+
+  <!-- Full-Image Lightbox Preview -->
+  <div id="imageLightboxModal" class="modal hidden">
+    <div class="modal-card lightbox-card">
+      <div class="panel-header">
+        <h3 id="lightboxTitle">Image Preview</h3>
+        <button id="lightboxClose" class="btn btn-ghost btn-sm">✕</button>
+      </div>
+      <div class="lightbox-stage">
+        <img id="lightboxImg" src="" alt="Full Preview" />
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="/static/js/i18n.js?v=1.2.1"></script>
+  <script src="/static/js/app.js?v=1.2.1"></script>
+</body>
+</html>
